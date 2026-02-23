@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro</title>
+
+<style>
+
+/* ====== ESTILO GERAL ====== */
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(180deg, #7c3aed, #4c1d95);
+}
+
+/* ====== LOGIN ====== */
+
+.login-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-box {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 300px;
+  text-align: center;
+}
+
+.login-box input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #7c3aed;
+  color: white;
+  font-weight: bold;
+}
+
+.erro {
+  color: red;
+  font-size: 14px;
+}
+
+/* ====== APP ====== */
+
+.app {
+  max-width: 420px;
+  margin: auto;
+  padding: 20px;
+  color: white;
+  min-height: 100vh;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sair {
+  background: white;
+  color: #6d28d9;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.saldo-card {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.saldo-card h1 {
+  margin: 10px 0 0;
+  font-size: 32px;
+}
+
+.acoes {
+  margin: 20px 0;
+}
+
+.acoes button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 15px;
+  background: white;
+  color: #6d28d9;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.extrato {
+  background: white;
+  color: black;
+  border-radius: 25px 25px 0 0;
+  padding: 20px;
+  min-height: 300px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.valor-receber {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.valor-pagar {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.bolinha {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.pago {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+/* ====== MODAL ====== */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 350px;
+}
+
+.modal-content input,
+.modal-content select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.modal-content button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  background: #7c3aed;
+  color: white;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.cancelar {
+  background: #ccc !important;
+  color: black !important;
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login-container">
+  <div class="login-box">
+    <h2>Entrar</h2>
+    <input type="text" id="usuario" placeholder="Usuário">
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="fazerLogin()">Entrar</button>
+    <p id="erro" class="erro"></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+  <div class="app">
+
+    <div class="topo">
+      <h2>Olá, Cleiton 👋</h2>
+      <button onclick="logout()" class="sair">Sair</button>
+    </div>
+
+    <div class="saldo-card">
+      <span>Saldo atual</span>
+      <h1 id="saldo">R$ 0,00</h1>
+    </div>
+
+    <div class="acoes">
+      <button onclick="abrirModal()">+ Nova Conta</button>
+    </div>
+
+    <div class="extrato">
+      <h3>Extrato</h3>
+      <ul id="lista"></ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h3>Nova Conta</h3>
+    <input type="text" id="descricao" placeholder="Descrição">
+    <input type="number" id="valor" placeholder="Valor">
+    <input type="date" id="data">
+    <select id="tipo">
+      <option value="receber">Receber</option>
+      <option value="pagar">Pagar</option>
+    </select>
+    <button onclick="adicionar()">Salvar</button>
+    <button class="cancelar" onclick="fecharModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+
+/* ===== LOGIN ===== */
+
+const usuarioCorreto = "schulz45";
+const senhaCorreta = "Dagoberto45";
+
+function fazerLogin() {
+  const usuario = document.getElementById("usuario").value;
+  const senha = document.getElementById("senha").value;
+
+  if (usuario === usuarioCorreto && senha === senhaCorreta) {
+    localStorage.setItem("logado", "true");
+    mostrarApp();
+  } else {
+    document.getElementById("erro").innerText = "Usuário ou senha incorretos";
+  }
+}
+
+function mostrarApp() {
+  document.getElementById("login").style.display = "none";
+  document.getElementById("app").style.display = "block";
+}
+
+function logout() {
+  localStorage.removeItem("logado");
+  location.reload();
+}
+
+if (localStorage.getItem("logado") === "true") {
+  mostrarApp();
+}
+
+/* ===== SISTEMA ===== */
+
+let dados = JSON.parse(localStorage.getItem("financeiro")) || [];
+
+function salvar() {
+  localStorage.setItem("financeiro", JSON.stringify(dados));
+}
+
+function abrirModal() {
+  document.getElementById("modal").style.display = "flex";
+}
+
+function fecharModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+function adicionar() {
+  const descricao = document.getElementById("descricao").value;
+  const valor = parseFloat(document.getElementById("valor").value);
+  const data = document.getElementById("data").value;
+  const tipo = document.getElementById("tipo").value;
+
+  if (!descricao || !valor || !data) {
+    alert("Preencha todos os campos");
+    return;
+  }
+
+  dados.push({ descricao, valor, data, tipo, pago: false });
+  salvar();
+  fecharModal();
+  atualizar();
+}
+
+function marcarPago(index) {
+  dados[index].pago = true;
+  salvar();
+  atualizar();
+}
+
+function atualizar() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  let saldo = 0;
+  const hoje = new Date();
+
+  dados.forEach((item, index) => {
+
+    if (!item.pago) {
+      if (item.tipo === "receber") saldo += item.valor;
+      else saldo -= item.valor;
+    }
+
+    const dataVenc = new Date(item.data);
+    const diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+
+    let cor = "#22c55e";
+    if (diff < 0) cor = "#ef4444";
+    else if (diff === 0) cor = "#f59e0b";
+
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+      <div style="display:flex; align-items:center;">
+        <div class="bolinha" style="background:${cor}"></div>
+        <div>
+          <strong>${item.descricao}</strong><br>
+          <small>${item.data}</small>
+        </div>
+      </div>
+      <div>
+        <div class="${item.tipo === 'receber' ? 'valor-receber' : 'valor-pagar'} ${item.pago ? 'pago' : ''}">
+          ${item.tipo === 'receber' ? '+' : '-'} R$ ${item.valor.toFixed(2)}
+        </div>
+        ${!item.pago ? `<button onclick="marcarPago(${index})" style="margin-top:5px;">Pagar</button>` : ""}
+      </div>
+    `;
+
+    lista.appendChild(li);
+  });
+
+  document.getElementById("saldo").innerText =
+    "R$ " + saldo.toFixed(2);
+}
+
+atualizar();
+
+</script>
+
+</body>
+</html>
